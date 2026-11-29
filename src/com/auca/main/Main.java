@@ -149,6 +149,9 @@ public class Main {
                 break;
 
             case 3:
+                registerRevenueOfficer();
+                break;
+
             case 4:
             case 5:
             case 6:
@@ -369,7 +372,138 @@ public class Main {
         }
     }
 
-    // READ REQUIRED TEXT
+
+
+    // REGISTER REVENUE OFFICER
+    private static void registerRevenueOfficer() {
+
+        System.out.println("\n===== REGISTER REVENUE OFFICER =====");
+
+        if (officerCount >= officers.length) {
+            System.out.println("Revenue officer storage is full.");
+            return;
+        }
+
+        try {
+
+            System.out.println("\n--- Personal Information ---");
+
+            String partyId = readRequiredText("Party ID: ");
+            String firstName = readName("First name: ");
+            String lastName = readName("Last name: ");
+            String email = readEmail();
+            String phoneNumber = readPhoneNumber();
+
+            LocalDate dateOfBirth =
+                    readDate("Date of birth (YYYY-MM-DD): ",
+                            null, LocalDate.now().minusDays(1));
+
+            System.out.println("\n--- Employment Information ---");
+
+            String staffNumber = readStaffNumber();
+            String department = readName("Department: ");
+            String role = readName("Role: ");
+
+            LocalDate hireDate =
+                    readDate("Hire date (YYYY-MM-DD): ",
+                            dateOfBirth, LocalDate.now());
+
+            BigDecimal approvalLimit =
+                    readMoney("Approval limit: ");
+
+            boolean active = readActiveStatus();
+
+            RevenueOfficer officer = new RevenueOfficer(
+                    partyId,
+                    firstName,
+                    lastName,
+                    email,
+                    phoneNumber,
+                    dateOfBirth,
+                    staffNumber,
+                    department,
+                    role,
+                    hireDate,
+                    approvalLimit,
+                    active
+            );
+
+            officer.validate();
+
+            System.out.println("\n===== REVIEW REVENUE OFFICER INFORMATION =====");
+            officer.printDetails();
+
+            String confirmation =
+                    readYesOrNo("\nSave this revenue officer? (YES/NO): ");
+
+            if (confirmation.equals("YES")) {
+
+                officers[officerCount] = officer;
+                officerCount++;
+
+                System.out.println("Revenue officer registered successfully!");
+
+            } else {
+                System.out.println("Registration cancelled. No record was saved.");
+            }
+
+        } catch (ValidationException e) {
+            System.out.println("Registration failed: " + e.getMessage());
+        }
+    }
+
+    // READ STAFF NUMBER AND CHECK DUPLICATES
+    private static String readStaffNumber() {
+
+        while (true) {
+
+            String staffNumber =
+                    readRequiredText("Staff number: ").toUpperCase();
+
+            if (staffNumber.length() < 3) {
+                System.out.println("Staff number must contain at least 3 characters.");
+                continue;
+            }
+
+            boolean duplicate = false;
+
+            for (int i = 0; i < officerCount; i++) {
+
+                if (officers[i].getStaffNumber().equalsIgnoreCase(staffNumber)) {
+                    duplicate = true;
+                    break;
+                }
+            }
+
+            if (duplicate) {
+                System.out.println("This staff number is already registered.");
+                continue;
+            }
+
+            return staffNumber;
+        }
+    }
+
+    // READ OFFICER ACTIVE STATUS
+    private static boolean readActiveStatus() {
+
+        while (true) {
+
+            System.out.print("Is the officer active? (YES/NO): ");
+            String answer = INPUT.nextLine().trim();
+
+            if (answer.equalsIgnoreCase("YES")) {
+                return true;
+            }
+
+            if (answer.equalsIgnoreCase("NO")) {
+                return false;
+            }
+
+            System.out.println("Please enter YES or NO.");
+        }
+    }
+  // READ REQUIRED TEXT
     private static String readRequiredText(String message) {
 
         while (true) {
@@ -689,3 +823,4 @@ public class Main {
         }
     }
 }
+
